@@ -10,7 +10,7 @@ Cần Java 21 và Maven. Chạy lệnh dưới đây trong thư mục dự án.
 mvn spring-boot:run
 ```
 
-Mở [http://localhost:8101](http://localhost:8101). H2 được dùng mặc định.
+Mở [http://localhost:8101](http://localhost:8101). H2 mặc định có 5 danh mục và 12 sản phẩm mẫu khi khởi tạo lần đầu.
 
 ## SQL Server
 
