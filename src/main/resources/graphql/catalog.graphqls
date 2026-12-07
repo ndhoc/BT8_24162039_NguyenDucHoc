@@ -1,0 +1,71 @@
+type Query {
+    productsByPrice: [Product!]!
+    productsByCategory(categoryId: ID!): [Product!]!
+    categoryOptions: [Category!]!
+    products(keyword: String, page: Int! = 0, size: Int! = 10): ProductPage!
+    categories(keyword: String, page: Int! = 0, size: Int! = 10): CategoryPage!
+    product(id: ID!): Product
+    category(id: ID!): Category
+}
+
+type Mutation {
+    createProduct(input: ProductInput!): Product
+    updateProduct(id: ID!, input: ProductInput!): Product
+    deleteProduct(id: ID!): ID
+    createCategory(input: CategoryInput!): Category
+    updateCategory(id: ID!, input: CategoryInput!): Category
+    deleteCategory(id: ID!): ID
+}
+
+type ProductPage {
+    items: [Product!]!
+    page: Int!
+    size: Int!
+    totalPages: Int!
+    totalItems: Int!
+}
+
+type CategoryPage {
+    items: [Category!]!
+    page: Int!
+    size: Int!
+    totalPages: Int!
+    totalItems: Int!
+}
+
+type Product {
+    id: ID!
+    name: String!
+    "Decimal amount in VND, encoded as a string to preserve precision."
+    price: String!
+    quantity: Int!
+    description: String
+    categoryId: ID
+    images: [ProductImage!]!
+}
+
+type ProductImage {
+    id: ID!
+    imageUrl: String!
+    primary: Boolean!
+    displayOrder: Int!
+}
+
+type Category {
+    categoryId: ID!
+    categoryName: String!
+    icon: String
+}
+
+input ProductInput {
+    name: String!
+    "Decimal amount with up to 16 integer digits and 2 fractional digits."
+    price: String!
+    quantity: Int!
+    description: String
+    categoryId: ID
+}
+
+input CategoryInput {
+    categoryName: String!
+}

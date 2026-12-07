@@ -1,4 +1,4 @@
-# BT8 – JDBC SQL Server, Swagger 3 và REST/AJAX
+# BT8 – JDBC SQL Server, Swagger 3, REST và GraphQL
 
 BT8 kế thừa trang Thymeleaf, tìm kiếm, phân trang và quản lý nhiều ảnh cho sản phẩm từ BT7. Sản phẩm có thể gắn một danh mục. Các sản phẩm tạo trước đó hoặc chưa chọn danh mục vẫn sử dụng được.
 
@@ -64,3 +64,26 @@ Hai trang dùng Fetch để gọi REST API cùng máy chủ. Khi lưu hoặc xó
 | DELETE | `/api/product/{id}` | ID sản phẩm |
 
 Form multipart của Product yêu cầu `name`, `price` và `quantity`. Các trường tùy chọn gồm `description`, `categoryId` và một hoặc nhiều phần tệp cùng tên `imageFiles`. Bỏ trống danh mục để lưu sản phẩm chưa phân loại. Khi sửa, ảnh mới được thêm vào bộ ảnh hiện có. API trả `price` dưới dạng chuỗi thập phân để giữ nguyên độ chính xác. Danh sách sản phẩm nằm trong `body.items`.
+
+## GraphQL và AJAX trên Thymeleaf
+
+- [Trang chủ](http://localhost:8101/) gọi `productsByPrice` để hiển thị toàn bộ sản phẩm từ giá thấp đến cao. Chọn danh mục sẽ gọi `productsByCategory(categoryId)` và giữ thứ tự theo giá.
+- [Sản phẩm GraphQL](http://localhost:8101/graphql/products) và [Danh mục GraphQL](http://localhost:8101/graphql/categories) có thêm, xem, sửa, xóa, tìm theo tên và phân trang.
+- Gửi query và mutation tới `POST /graphql`, hoặc mở [GraphiQL](http://localhost:8101/graphiql). Schema nằm tại [catalog.graphqls](src/main/resources/graphql/catalog.graphqls).
+
+`products` và `categories` nhận `keyword`, `page` bắt đầu từ 0 và `size` từ 1 đến 100. Kết quả gồm `items`, `page`, `size`, `totalPages` và `totalItems`. Giá nhập và xuất GraphQL dùng chuỗi thập phân, ví dụ `"1290000.00"`. Mở các trang REST/AJAX để tải hoặc thay ảnh. Khi sửa thông tin qua GraphQL, ảnh hiện có được giữ lại.
+
+```graphql
+query {
+  productsByPrice {
+    id
+    name
+    price
+    categoryId
+  }
+  categories(keyword: "Thiết bị", page: 0, size: 5) {
+    totalItems
+    items { categoryId categoryName }
+  }
+}
+```

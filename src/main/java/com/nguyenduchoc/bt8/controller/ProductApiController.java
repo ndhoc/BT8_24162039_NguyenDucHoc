@@ -21,7 +21,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import com.nguyenduchoc.bt8.dto.ApiResponse;
 import com.nguyenduchoc.bt8.dto.ProductDTO;
-import com.nguyenduchoc.bt8.dto.ProductImageDTO;
+import com.nguyenduchoc.bt8.dto.ProductView;
 import com.nguyenduchoc.bt8.service.ProductService;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -107,14 +107,6 @@ public class ProductApiController {
             dto.setCategoryId(categoryId);
             dto.setImageFiles(imageFiles);
             return dto;
-        }
-    }
-
-    public record ProductView(Long id, String name, String price, Integer quantity, String description,
-                              Long categoryId, List<ProductImageDTO> images) {
-        static ProductView from(ProductDTO dto) {
-            return new ProductView(dto.getId(), dto.getName(), dto.getPrice().toPlainString(), dto.getQuantity(),
-                    dto.getDescription(), dto.getCategoryId(), dto.getImages());
         }
     }
 

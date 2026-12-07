@@ -42,6 +42,15 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional(readOnly = true)
+    public List<ProductDTO> findByPriceAscending(Long categoryId) {
+        List<Product> products = categoryId == null
+                ? repository.findAllByOrderByPriceAscIdAsc()
+                : repository.findByCategoryCategoryIdOrderByPriceAscIdAsc(categoryId);
+        return products.stream().map(mapper::toDTO).toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public ProductDTO findById(Long id) {
         return mapper.toDTO(findProduct(id));
     }

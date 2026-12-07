@@ -3,6 +3,8 @@ package com.nguyenduchoc.bt8.service;
 import java.util.List;
 
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -25,15 +27,26 @@ import lombok.extern.slf4j.Slf4j;
 @Transactional
 @Slf4j
 public class CategoryService {
+    private static final Sort NAME_ORDER = Sort.by("categoryName", "categoryId");
+
     private final CategoryRepository categories;
     private final ProductRepository products;
     private final ImageStorageService imageStorage;
 
     @Transactional(readOnly = true)
     public List<CategoryDTO> findAll() {
-        return categories.findAll(Sort.by("categoryName", "categoryId")).stream()
+        return categories.findAll(NAME_ORDER).stream()
                 .map(CategoryService::toDto)
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public Page<CategoryDTO> findPage(String keyword, int page, int size) {
+        var pageable = PageRequest.of(Math.max(0, page), Math.clamp(size, 1, 100), NAME_ORDER);
+        var result = keyword == null || keyword.isBlank()
+                ? categories.findAll(pageable)
+                : categories.findByCategoryNameContainingIgnoreCase(keyword.strip(), pageable);
+        return result.map(CategoryService::toDto);
     }
 
     @Transactional(readOnly = true)

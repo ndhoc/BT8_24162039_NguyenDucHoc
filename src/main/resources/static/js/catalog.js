@@ -1,7 +1,11 @@
+import { categoryOptions, graphqlCatalog } from './graphql-client.js';
+
 (() => {
     const catalog = document.getElementById('catalog');
-    const { productUrl, categoryUrl, imageUrl } = catalog.dataset;
+    const { productUrl, categoryUrl, imageUrl, graphqlUrl } = catalog.dataset;
     const isProduct = catalog.dataset.products === 'true';
+    const graph = catalog.dataset.graphql === 'true' ? graphqlCatalog(graphqlUrl, isProduct) : null;
+    const paginated = isProduct || graph !== null;
     const singular = isProduct ? 'sản phẩm' : 'danh mục';
     const editor = document.getElementById('catalog-editor');
     const controls = document.getElementById('catalog-controls');
@@ -57,31 +61,35 @@
         return `${productUrl}?${new URLSearchParams({ keyword, page, size: 10 })}`;
     }
 
+    async function loadPage(page, keyword) {
+        return graph ? graph.list(page, keyword) : (await request(productListUrl(page, keyword))).body;
+    }
+
     async function loadList(requestedPage = page, requestedKeyword = keyword) {
-        if (!isProduct) {
+        if (!paginated) {
             render((await request(categoryUrl)).body);
             return;
         }
-        let { body: result } = await request(productListUrl(requestedPage, requestedKeyword));
+        let result = await loadPage(requestedPage, requestedKeyword);
         if (result.page > 0 && result.page >= result.totalPages) {
             const lastPage = Math.max(0, result.totalPages - 1);
-            ({ body: result } = await request(productListUrl(lastPage, requestedKeyword)));
+            result = await loadPage(lastPage, requestedKeyword);
         }
         page = result.page;
         keyword = requestedKeyword;
         previous.disabled = page === 0;
         next.disabled = page + 1 >= result.totalPages;
         document.getElementById('page-summary').textContent = result.totalItems
-            ? `Trang ${page + 1}/${result.totalPages} (${result.totalItems} sản phẩm)`
+            ? `Trang ${page + 1}/${result.totalPages} (${result.totalItems} ${singular})`
             : '';
         render(result.items);
     }
 
     async function loadCategoryOptions() {
-        const { body } = await request(categoryUrl);
+        const options = graph ? await categoryOptions(graphqlUrl) : (await request(categoryUrl)).body;
         categoryNames.clear();
         categorySelect.replaceChildren(new Option('Chưa phân loại', ''));
-        for (const category of body) {
+        for (const category of options) {
             categoryNames.set(category.categoryId, category.categoryName);
             categorySelect.add(new Option(category.categoryName, category.categoryId));
         }
@@ -142,9 +150,8 @@
     }
 
     async function edit(id) {
-        const { body: item } = isProduct
-            ? await request(`${productUrl}/${id}`)
-            : await request(`${categoryUrl}/getCategory?id=${encodeURIComponent(id)}`, 'POST');
+        const url = isProduct ? `${productUrl}/${id}` : `${categoryUrl}/getCategory?id=${encodeURIComponent(id)}`;
+        const item = graph ? await graph.get(id) : (await request(url, isProduct ? 'GET' : 'POST')).body;
         if (isProduct && item.categoryId && !categoryNames.has(item.categoryId)) {
             await loadCategoryOptions();
         }
@@ -171,11 +178,11 @@
 
     async function remove(id) {
         const url = isProduct ? `${productUrl}/${id}` : `${categoryUrl}/deleteCategory?categoryId=${encodeURIComponent(id)}`;
-        const result = await request(url, 'DELETE');
+        const message = graph ? await graph.remove(id) : (await request(url, 'DELETE')).message;
         if (editingId === id) {
             resetEditor();
         }
-        return refreshAfterMutation(result.message);
+        return refreshAfterMutation(message);
     }
 
     async function refreshAfterMutation(message, requestedPage = page, requestedKeyword = keyword) {
@@ -191,7 +198,7 @@
         event.preventDefault();
         const form = new FormData(editor);
         const uploadField = isProduct ? 'imageFiles' : 'icon';
-        if (!editor.elements[uploadField].files.length) {
+        if (!graph && !editor.elements[uploadField].files.length) {
             form.delete(uploadField);
         }
         const creating = editingId === null;
@@ -199,14 +206,15 @@
             ? (creating ? productUrl : `${productUrl}/${editingId}`)
             : (creating ? `${categoryUrl}/addCategory` : `${categoryUrl}/updateCategory?categoryId=${encodeURIComponent(editingId)}`);
         run(async () => {
-            const result = await request(url, creating ? 'POST' : 'PUT', form);
+            const message = graph ? await graph.save(editingId, form)
+                : (await request(url, creating ? 'POST' : 'PUT', form)).message;
             resetEditor();
-            if (isProduct && creating) {
-                const message = await refreshAfterMutation(result.message, 0, '');
+            if (paginated && creating) {
+                const result = await refreshAfterMutation(message, 0, '');
                 search.reset();
-                return message;
+                return result;
             }
-            return refreshAfterMutation(result.message);
+            return refreshAfterMutation(message);
         });
     });
 
@@ -215,7 +223,7 @@
         name.focus();
     });
 
-    if (isProduct) {
+    if (paginated) {
         search.addEventListener('submit', event => {
             event.preventDefault();
             run(() => loadList(0, search.elements.keyword.value.trim()));

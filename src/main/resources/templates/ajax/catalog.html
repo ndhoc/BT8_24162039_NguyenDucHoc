@@ -1,16 +1,16 @@
 <!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org"
       xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/layout}">
-<head><title th:text="${productsMode ? 'Sản phẩm AJAX' : 'Danh mục AJAX'}">Quản lý danh mục</title></head>
+<head><title th:text="${(productsMode ? 'Sản phẩm' : 'Danh mục') + (graphqlMode == true ? ' GraphQL' : ' AJAX')}">Quản lý danh mục</title></head>
 <body>
 <section layout:fragment="content">
     <div id="catalog"
-         th:attr="data-products=${productsMode},data-product-url=@{/api/product},data-category-url=@{/api/category},data-image-url=@{/uploads/products/}">
+         th:attr="data-products=${productsMode},data-graphql=${graphqlMode == true},data-graphql-url=@{/graphql},data-product-url=@{/api/product},data-category-url=@{/api/category},data-image-url=@{/uploads/products/}">
         <h1 class="h3 mb-3" th:text="${productsMode ? 'Quản lý sản phẩm' : 'Quản lý danh mục'}">Quản lý danh mục</h1>
-        <nav class="nav nav-tabs mb-3" aria-label="Quản lý bằng AJAX">
-            <a class="nav-link" th:href="@{/ajax/products}" th:classappend="${productsMode ? 'active' : ''}"
+        <nav class="nav nav-tabs mb-3" aria-label="Danh mục quản lý">
+            <a class="nav-link" th:href="${graphqlMode == true} ? @{/graphql/products} : @{/ajax/products}" th:classappend="${productsMode ? 'active' : ''}"
                th:attr="aria-current=${productsMode ? 'page' : null}">Sản phẩm</a>
-            <a class="nav-link" th:href="@{/ajax/categories}" th:classappend="${productsMode ? '' : 'active'}"
+            <a class="nav-link" th:href="${graphqlMode == true} ? @{/graphql/categories} : @{/ajax/categories}" th:classappend="${productsMode ? '' : 'active'}"
                th:attr="aria-current=${productsMode ? null : 'page'}">Danh mục</a>
         </nav>
         <noscript><p class="alert alert-warning">Bật JavaScript để thao tác qua API.</p></noscript>
@@ -46,7 +46,7 @@
                         <textarea class="form-control" id="catalog-description" name="description" rows="2" maxlength="1000"></textarea>
                     </div>
                 </th:block>
-                <div class="mb-3">
+                <div class="mb-3" th:unless="${graphqlMode == true}">
                     <label class="form-label" for="catalog-image" th:text="${productsMode ? 'Ảnh sản phẩm' : 'Ảnh danh mục'}">Ảnh danh mục</label>
                     <input class="form-control" id="catalog-image" type="file" accept="image/jpeg,image/png,image/webp"
                            th:name="${productsMode ? 'imageFiles' : 'icon'}" th:multiple="${productsMode}"
@@ -59,9 +59,9 @@
                 </div>
             </form>
 
-            <form th:if="${productsMode}" id="catalog-search" class="d-flex flex-wrap align-items-end gap-2 mb-3" role="search">
+            <form th:if="${productsMode or graphqlMode == true}" id="catalog-search" class="d-flex flex-wrap align-items-end gap-2 mb-3" role="search">
                 <div>
-                    <label class="form-label" for="catalog-keyword">Tìm theo tên sản phẩm</label>
+                    <label class="form-label" for="catalog-keyword" th:text="${productsMode ? 'Tìm theo tên sản phẩm' : 'Tìm theo tên danh mục'}">Tìm theo tên sản phẩm</label>
                     <input class="form-control" id="catalog-keyword" name="keyword" type="search">
                 </div>
                 <button class="btn btn-outline-primary" type="submit">Tìm</button>
@@ -83,15 +83,15 @@
                 </table>
             </div>
             <p id="catalog-empty" class="text-body-secondary mt-3" hidden></p>
-            <nav th:if="${productsMode}" id="catalog-paging" class="d-flex flex-wrap align-items-center gap-2 mt-3"
-                 aria-label="Phân trang sản phẩm">
+            <nav th:if="${productsMode or graphqlMode == true}" id="catalog-paging" class="d-flex flex-wrap align-items-center gap-2 mt-3"
+                 aria-label="Phân trang kết quả">
                 <button id="previous-page" class="btn btn-outline-secondary btn-sm" type="button" disabled>Trang trước</button>
                 <span id="page-summary"></span>
                 <button id="next-page" class="btn btn-outline-secondary btn-sm" type="button" disabled>Trang sau</button>
             </nav>
         </fieldset>
     </div>
-    <script th:src="@{/js/catalog.js}" defer></script>
+    <script th:src="@{/js/catalog.js}" type="module"></script>
 </section>
 </body>
 </html>
