@@ -31,6 +31,17 @@ mvn spring-boot:run "-Dspring-boot.run.profiles=sqlserver"
 
 Hibernate tạo bảng `categories`, `products` và `product_images` khi khởi động với database trống. Tài khoản kết nối cần có quyền tạo hoặc cập nhật schema. Để chạy nhanh bằng H2 và 12 sản phẩm mẫu, dùng `mvn spring-boot:run` không kèm profile.
 
+### Khôi phục dữ liệu mẫu từ GitHub
+
+Tệp [bt8-sqlserver.sql](database/bt8-sqlserver.sql) tạo cấu trúc bảng và thêm 5 danh mục, 12 sản phẩm mẫu cùng dữ liệu ảnh. Tạo database trước, sau đó mở tệp trong SSMS và chạy ở database BT8, hoặc chạy lệnh sau trong PowerShell với Windows Authentication.
+
+```powershell
+sqlcmd -S lpc:localhost -E -C -d BT8 -b -f 65001 -i database/bt8-sqlserver.sql
+& .\database\restore-demo-images.ps1
+```
+
+Script ảnh dùng tài nguyên có sẵn trong repo để khôi phục ảnh mẫu vào `uploads/products`. Nếu đổi thư mục upload, truyền `-Destination` tương ứng. Chạy lại hai script sẽ bỏ qua các danh mục, sản phẩm và tệp mẫu đã tồn tại. Database H2 `data/bt8.mv.db` và thư mục `uploads` là dữ liệu chạy cục bộ, đã được loại khỏi Git.
+
 ## Thử CRUD Category qua Swagger 3
 
 - [Swagger UI](http://localhost:8101/swagger-ui/index.html) và [OpenAPI JSON](http://localhost:8101/v3/api-docs).
