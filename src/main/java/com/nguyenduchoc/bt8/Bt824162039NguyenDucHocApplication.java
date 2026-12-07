@@ -7,7 +7,7 @@ import io.swagger.v3.oas.annotations.OpenAPIDefinition;
 import io.swagger.v3.oas.annotations.info.Info;
 
 @SpringBootApplication
-@OpenAPIDefinition(info = @Info(title = "BT8 - API quản lý danh mục", version = "1.0"))
+@OpenAPIDefinition(info = @Info(title = "BT8 - API quản lý sản phẩm và danh mục", version = "1.0"))
 public class Bt824162039NguyenDucHocApplication {
 
 	public static void main(String[] args) {

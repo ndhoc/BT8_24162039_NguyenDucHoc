@@ -25,4 +25,16 @@ public class HomeController {
     public String about() {
         return "home/about";
     }
+
+    @GetMapping("/ajax/products")
+    public String ajaxProducts(Model model) {
+        model.addAttribute("productsMode", true);
+        return "ajax/catalog";
+    }
+
+    @GetMapping("/ajax/categories")
+    public String ajaxCategories(Model model) {
+        model.addAttribute("productsMode", false);
+        return "ajax/catalog";
+    }
 }

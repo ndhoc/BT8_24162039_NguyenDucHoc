@@ -1,4 +1,4 @@
-# BT8 – JDBC SQL Server và Swagger 3
+# BT8 – JDBC SQL Server, Swagger 3 và REST/AJAX
 
 BT8 kế thừa trang Thymeleaf, tìm kiếm, phân trang và quản lý nhiều ảnh cho sản phẩm từ BT7. Sản phẩm có thể gắn một danh mục. Các sản phẩm tạo trước đó hoặc chưa chọn danh mục vẫn sử dụng được.
 
@@ -47,3 +47,20 @@ Hibernate tạo bảng `categories`, `products` và `product_images` khi khởi 
 Tên danh mục được trả về trong `body.categoryName`. Nếu có ảnh, `body.icon` là tên tệp phục vụ tại `/uploads/products/{tên-tệp}`. Bỏ trống ảnh khi sửa để giữ ảnh cũ. API trả `409 Conflict` khi trùng tên hoặc khi danh mục cần xóa còn sản phẩm.
 
 Chạy kiểm thử hồi quy với `mvn test`.
+
+## Quản lý bằng AJAX trên Thymeleaf
+
+- [Sản phẩm AJAX](http://localhost:8101/ajax/products) cho phép thêm, xem, sửa, xóa sản phẩm, gán danh mục, tải nhiều ảnh và tìm theo tên có phân trang.
+- [Danh mục AJAX](http://localhost:8101/ajax/categories) cho phép thêm, xem, sửa, xóa danh mục và tải ảnh đại diện.
+
+Hai trang dùng Fetch để gọi REST API cùng máy chủ. Khi lưu hoặc xóa, danh sách cập nhật ngay trên trang. CRUD danh mục dùng các đầu API ở bảng trên.
+
+| Phương thức | Đường dẫn Product | Đầu vào |
+| --- | --- | --- |
+| GET | `/api/product` | `keyword` tùy chọn, `page` bắt đầu từ 0 và `size` mặc định 10 |
+| GET | `/api/product/{id}` | ID sản phẩm |
+| POST | `/api/product` | Form multipart |
+| PUT | `/api/product/{id}` | Form multipart và ID sản phẩm |
+| DELETE | `/api/product/{id}` | ID sản phẩm |
+
+Form multipart của Product yêu cầu `name`, `price` và `quantity`. Các trường tùy chọn gồm `description`, `categoryId` và một hoặc nhiều phần tệp cùng tên `imageFiles`. Bỏ trống danh mục để lưu sản phẩm chưa phân loại. Khi sửa, ảnh mới được thêm vào bộ ảnh hiện có. API trả `price` dưới dạng chuỗi thập phân để giữ nguyên độ chính xác. Danh sách sản phẩm nằm trong `body.items`.
