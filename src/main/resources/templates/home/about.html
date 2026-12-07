@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/layout}">
+<head><title>Giới thiệu</title></head>
+<body>
+<section layout:fragment="content">
+    <div class="card shadow-sm">
+        <div class="card-body p-4 p-md-5">
+            <h1 class="h2 mb-3">Giới thiệu</h1>
+            <p class="lead">Ứng dụng quản lý sản phẩm được xây dựng bằng Spring Boot 4 và Thymeleaf.</p>
+            <p>Ứng dụng sử dụng DTO và mapper để tách dữ liệu hiển thị khỏi entity. Dữ liệu sản phẩm được lưu bằng Spring Data JPA.</p>
+            <h2 class="h4 mt-4">Chức năng</h2>
+            <ul class="mb-4">
+                <li>Thêm, sửa và xóa sản phẩm.</li>
+                <li>Tìm kiếm theo tên và phân trang danh sách.</li>
+                <li>Upload và hiển thị ảnh sản phẩm từ thư mục <code>uploads/products</code>.</li>
+            </ul>
+            <a class="btn btn-primary" th:href="@{/products}">Đi tới danh sách sản phẩm</a>
+        </div>
+    </div>
+</section>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/layout}">
+<head><title>Danh sách sản phẩm</title></head>
+<body>
+<section layout:fragment="content">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+        <div>
+            <h1 class="h3 mb-1">Danh sách sản phẩm</h1>
+            <p class="text-muted mb-0" th:text="'Tổng cộng ' + ${products.totalElements} + ' sản phẩm'">Tổng cộng 0 sản phẩm</p>
+        </div>
+        <a class="btn btn-primary" th:href="@{/products/create}">+ Thêm sản phẩm</a>
+    </div>
+
+    <form class="card card-body mb-4" method="get" th:action="@{/products}">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-7">
+                <label class="form-label" for="keyword">Tìm theo tên</label>
+                <input id="keyword" type="search" class="form-control" name="keyword" th:value="${keyword}" placeholder="Nhập tên sản phẩm...">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label" for="size">Số sản phẩm mỗi trang</label>
+                <select id="size" class="form-select" name="size">
+                    <option value="5" th:selected="${size == 5}">5</option>
+                    <option value="10" th:selected="${size == 10}">10</option>
+                    <option value="20" th:selected="${size == 20}">20</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-grid"><button class="btn btn-success" type="submit">Tìm kiếm</button></div>
+        </div>
+    </form>
+
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                <tr><th scope="col">ID</th><th scope="col">Hình ảnh</th><th scope="col">Tên sản phẩm</th>
+                    <th scope="col">Giá</th><th scope="col">Số lượng</th><th scope="col">Mô tả</th><th scope="col">Thao tác</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="product : ${products.content}">
+                    <td th:text="${product.id}">1</td>
+                    <td>
+                        <img th:each="image : ${product.images}" th:if="${image.primary}"
+                             class="product-image" width="72" height="72" loading="lazy" decoding="async"
+                             th:src="@{'/uploads/products/' + ${image.imageUrl}}" th:alt="'Ảnh của ' + ${product.name}">
+                        <span class="text-muted small" th:if="${#lists.isEmpty(product.images)}">Chưa có ảnh</span>
+                    </td>
+                    <td class="fw-medium" th:text="${product.name}">Tên</td>
+                    <td th:text="${@priceFormatter.format(product.price)}">0</td>
+                    <td th:text="${product.quantity}">0</td>
+                    <td th:text="${product.description}">Mô tả</td>
+                    <td>
+                        <div class="d-flex gap-2">
+                            <a class="btn btn-outline-primary btn-sm" th:href="@{/products/edit/{id}(id=${product.id})}">Sửa</a>
+                            <form method="post" th:action="@{/products/delete/{id}(id=${product.id})}"
+                                  onsubmit="return confirm('Bạn có chắc muốn xóa sản phẩm này?')">
+                                <button class="btn btn-outline-danger btn-sm" type="submit">Xóa</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="card-body text-center text-muted" th:if="${products.totalElements == 0}">Không tìm thấy sản phẩm.</div>
+    </div>
+
+    <nav class="mt-4" aria-label="Phân trang" th:if="${products.totalPages > 1}">
+        <ul class="pagination justify-content-center flex-wrap">
+            <li class="page-item" th:classappend="${products.first} ? 'disabled'">
+                <a class="page-link" th:if="${!products.first}"
+                   th:href="@{/products(page=${products.number - 1},size=${size},keyword=${keyword})}">Trước</a>
+                <span class="page-link" th:if="${products.first}">Trước</span>
+            </li>
+            <li class="page-item" th:each="i : ${#numbers.sequence(0, products.totalPages - 1)}"
+                th:classappend="${i == products.number} ? 'active'">
+                <a class="page-link" th:text="${i + 1}" th:href="@{/products(page=${i},size=${size},keyword=${keyword})}">1</a>
+            </li>
+            <li class="page-item" th:classappend="${products.last} ? 'disabled'">
+                <a class="page-link" th:if="${!products.last}"
+                   th:href="@{/products(page=${products.number + 1},size=${size},keyword=${keyword})}">Sau</a>
+                <span class="page-link" th:if="${products.last}">Sau</span>
+            </li>
+        </ul>
+    </nav>
+</section>
+</body>
+</html>

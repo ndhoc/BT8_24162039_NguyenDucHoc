@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layouts/layout}">
+<head><title>Trang chủ</title></head>
+<body>
+<section layout:fragment="content">
+    <div class="card shadow-sm mb-4">
+        <div class="card-body p-4 p-md-5">
+            <h1 class="h2 mb-3">Chào mừng đến trang quản lý sản phẩm</h1>
+            <p class="lead text-muted">Quản lý sản phẩm, tìm kiếm, phân trang và tải ảnh lên trong cùng một ứng dụng.</p>
+            <div class="d-flex flex-wrap gap-2 mt-4">
+                <a class="btn btn-primary" th:href="@{/products}">Xem danh sách sản phẩm</a>
+                <a class="btn btn-outline-primary" th:href="@{/products/create}">Thêm sản phẩm</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div>
+                    <h2 class="h4 mb-1">Sản phẩm mới nhất</h2>
+                    <p class="text-muted mb-0" th:text="'Hiện có ' + ${totalProducts} + ' sản phẩm'">Hiện có 0 sản phẩm</p>
+                </div>
+                <a th:href="@{/products}">Xem tất cả</a>
+            </div>
+            <div class="table-responsive" th:if="${!#lists.isEmpty(latestProducts)}">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light"><tr><th scope="col">Tên sản phẩm</th><th scope="col">Giá</th><th scope="col">Số lượng</th></tr></thead>
+                    <tbody>
+                    <tr th:each="product : ${latestProducts}">
+                        <td th:text="${product.name}">Tên sản phẩm</td>
+                        <td th:text="${@priceFormatter.format(product.price)}">0</td>
+                        <td th:text="${product.quantity}">0</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="text-muted mb-0" th:if="${#lists.isEmpty(latestProducts)}">Chưa có sản phẩm. Hãy thêm sản phẩm đầu tiên.</p>
+        </div>
+    </div>
+</section>
+</body>
+</html>
