@@ -2,16 +2,30 @@
 <html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <body>
 <header th:fragment="header">
-    <nav class="navbar navbar-dark bg-dark">
-        <div class="container d-flex flex-wrap gap-2">
-            <a class="navbar-brand fw-semibold" th:href="@{/products}">Quản lý sản phẩm</a>
-            <div class="d-flex flex-wrap gap-2">
+    <nav class="navbar navbar-dark bg-dark" aria-label="Điều hướng chính">
+        <div class="container d-flex flex-wrap gap-2 justify-content-start">
+            <span class="navbar-brand fw-semibold mb-0">BT8</span>
+            <div class="d-flex flex-wrap align-items-start justify-content-end gap-2 ms-auto">
                 <a class="btn btn-outline-light btn-sm" th:href="@{/}">Trang chủ</a>
-                <a class="btn btn-outline-light btn-sm" th:href="@{/products}">Sản phẩm MVC</a>
-                <a class="btn btn-outline-light btn-sm" th:href="@{/ajax/products}">Sản phẩm AJAX</a>
-                <a class="btn btn-outline-light btn-sm" th:href="@{/ajax/categories}">Danh mục AJAX</a>
-                <a class="btn btn-outline-light btn-sm" th:href="@{/graphql/products}">Quản lý GraphQL</a>
-                <a class="btn btn-outline-light btn-sm" th:href="@{/swagger-ui/index.html}">Swagger</a>
+                <a class="btn btn-outline-light btn-sm" th:href="@{/#home-catalog}">Sản phẩm</a>
+                <details class="header-menu position-relative" name="bt8-navigation">
+                    <summary class="btn btn-outline-light btn-sm dropdown-toggle">Quản lý</summary>
+                    <ul class="dropdown-menu shadow-sm mt-1">
+                        <li><a class="dropdown-item" th:href="@{/graphql/products}">Sản phẩm</a></li>
+                        <li><a class="dropdown-item" th:href="@{/graphql/categories}">Danh mục</a></li>
+                    </ul>
+                </details>
+                <details class="header-menu position-relative" name="bt8-navigation">
+                    <summary class="btn btn-outline-light btn-sm dropdown-toggle">Phiên bản &amp; API</summary>
+                    <ul class="dropdown-menu shadow-sm mt-1">
+                        <li><a class="dropdown-item" th:href="@{/products}">Sản phẩm (MVC)</a></li>
+                        <li><a class="dropdown-item" th:href="@{/ajax/products}">Sản phẩm (REST/AJAX)</a></li>
+                        <li><a class="dropdown-item" th:href="@{/ajax/categories}">Danh mục (REST/AJAX)</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" th:href="@{/swagger-ui/index.html}">Swagger UI</a></li>
+                        <li><a class="dropdown-item" th:href="@{/graphiql}">GraphiQL</a></li>
+                    </ul>
+                </details>
                 <a class="btn btn-outline-light btn-sm" th:href="@{/about}">Giới thiệu</a>
             </div>
         </div>
